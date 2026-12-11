@@ -593,6 +593,8 @@ async function retrieveKnowledge(query) {
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/upgrade', (req, res) => res.sendFile(path.join(__dirname, 'upgrade.html')));
+app.get('/manifest.webmanifest', (req, res) => res.sendFile(path.join(__dirname, 'manifest.webmanifest')));
+app.get('/sw.js', (req, res) => res.sendFile(path.join(__dirname, 'sw.js')));
 app.get('/health', (req, res) => {
  let bytes=0,diskMounted=false;try{bytes=fs.statSync(FILE).size;diskMounted=fs.statSync(DATA_DIR).dev!==fs.statSync('/').dev}catch{}
  res.status(saveError?503:200).json({ok:!saveError,storage:saveError?'write-error':pool&&databaseReady?'postgres':diskMounted?'persistent-disk':'local-ephemeral',durableStorage:!!(pool&&databaseReady)||diskMounted,databaseReady,diskMounted,setupRequired:!((pool&&databaseReady)||diskMounted),recommendedMountPath:'/var/data',bytes,saveError:saveError||null});

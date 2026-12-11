@@ -201,12 +201,13 @@ body{background:radial-gradient(ellipse at 72% -15%,rgba(124,92,255,.18),transpa
 <div id="auth"><div class="card">
   <div class="brand"><img class="deft-mark" src="/deft-icon.svg" alt="DeftAI logo"><b>DeftAI Online<small>by FyreDeft</small></b></div>
   <h3>Welcome</h3>
-  <p class="sub">Account banao ya sign in karo. Tumhari chats tumhare account mein save rehti hain.</p>
+  <p class="sub">Create an account to start with 300 free chat credits. Your conversations stay saved to your account.</p>
+  <div class="auth-benefits" aria-label="DeftAI features"><span>AI chat</span><span>Code help</span><span>Web research</span></div>
   <div class="tabs"><button id="tIn" class="on" onclick="tab('in')">Sign in</button><button id="tUp" onclick="tab('up')">Create account</button></div>
-  <input id="lu" placeholder="Username or email" autocomplete="username">
-  <input id="lemail" type="email" placeholder="Email (optional · for password recovery)" autocomplete="email" style="display:none">
+  <input id="lu" placeholder="Username or email" aria-label="Username or email" autocomplete="username">
+  <input id="lemail" type="email" placeholder="Email (optional · for password recovery)" aria-label="Email for password recovery" autocomplete="email" style="display:none">
   
-  <input id="lp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authGo()">
+  <input id="lp" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authGo()">
   <button type="button" id="forgotBtn" class="secondary" onclick="forgotPassword()" style="width:100%;margin-top:8px">Forgot password?</button>
     <label id="legalConsent" style="display:none;font-size:12px;line-height:1.5;color:#aaa;gap:8px;align-items:flex-start"><input id="legalAgree" type="checkbox" style="width:auto;margin-top:3px"> I agree to the <a href="/legal" target="_blank" rel="noopener" style="color:#ddd">Terms</a> and <a href="/legal#privacy" target="_blank" rel="noopener" style="color:#ddd">Privacy & Data Policy</a>.</label>
   <div id="aerr"></div>
@@ -1227,4 +1228,6 @@ body.sidebar-collapsed #side{width:76px;flex-basis:76px;padding:14px 10px}body.s
 body.sidebar-collapsed #side .side-nav{font-size:0}
 body{font-size:14px}#chat .b,#chat .u{font-size:14px}#side #list .ci{font-size:13px}
 @media(max-width:680px){#auth:before{inset:5% 2%;letter-spacing:18px}#auth:after{bottom:3%;font-size:9px}#auth .card{padding:23px!important}}
+.auth-benefits{display:flex;flex-wrap:wrap;gap:7px;margin:-3px 0 2px}
+.auth-benefits span{padding:4px 9px;border:1px solid #3b4542;border-radius:20px;background:#1a2220;color:#c5d5cf;font-size:10px;letter-spacing:.2px}
 </style><style>.dm-hub{margin:14px 0;background:#191919!important;border-color:#383838!important}.dm-thread-list{display:grid;gap:6px}.dm-thread-row{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #333;border-radius:10px;background:#202020}.dm-thread-row>div{flex:1;min-width:0;display:flex;flex-direction:column}.dm-thread-row b{font-size:12px}.dm-thread-row small,.dm-safety{font-size:10px;color:#aaa}.dm-thread-row button,.dm-user-btn{font-size:10px;padding:6px 9px;border-radius:18px}.dm-user-btn{background:#333;border-color:#444}.dm-modal{position:fixed;inset:0;z-index:300;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px}.dm-modal[hidden]{display:none}.dm-modal-card{width:min(600px,100%);max-height:86dvh;overflow:auto;background:#171717;border:1px solid #444;border-radius:16px;padding:15px;box-shadow:0 20px 70px #000}.dm-modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:10px}.dm-modal-head>div{display:flex;flex-direction:column}.dm-modal-head small{color:#aaa;font-size:11px}.dm-messages{display:flex;flex-direction:column;gap:8px;padding:14px 0;max-height:48dvh;overflow:auto}.dm-bubble{align-self:flex-start;max-width:88%;padding:9px 11px;border-radius:12px;background:#252525}.dm-bubble.mine{align-self:flex-end;background:#293b37}.dm-bubble small{font-size:9px;color:#aaa}.dm-bubble p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}.dm-send-form{display:flex;gap:8px;align-items:flex-end}.dm-send-form textarea{flex:1;min-width:0;background:#090909;color:#eee;border:1px solid #444;border-radius:9px;padding:10px;font:inherit}.dm-tools{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.dm-tools .danger{background:#55252b;color:white}.dm-safety{display:block;margin:8px 0}</style></body></html>
