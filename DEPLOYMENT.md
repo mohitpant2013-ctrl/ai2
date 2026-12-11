@@ -18,11 +18,14 @@ A free Supabase project has a 500 MB database allowance and may pause after a we
 
 ## AI provider configuration
 
-- `GEMINI_API_KEY`: Google AI Studio API key for Gemini chat and Gemini image generation.
-- `GEMINI_MODEL`: optional; defaults to `gemini-3.8-flash`.
-- `GEMINI_IMAGE_MODEL`: optional; defaults to `gemini-nano-banana-2.1`.
+- `GEMINI_API_KEY`: Google AI Studio API key for Gemini chat. Gemini may offer a free API quota; usage limits and availability are set by Google.
+- `GEMINI_MODEL`: optional; defaults to `gemini-2.5-flash`.
 - `OPENAI_API_KEY`: optional key for ChatGPT models.
-- `GROQ_API_KEY`: optional key for Groq models.
+- `GROQ_API_KEY`: optional key for Groq models. The default is `qwen/qwen3-32b`, with `openai/gpt-oss-20b` as a fallback; Groq usage limits and model availability are set by Groq.
+
+DeftAI does not train models. The providers train and update their hosted models; their knowledge can have a cutoff. For current facts, DeftAI can search the web, but this depends on reachable sources and does not change a model's training data. Free API quotas are not unlimited or guaranteed.
+
+Image generation uses Stability AI, not Gemini. Configure `STABILITY_API_KEY` to enable it; this provider may charge for usage.
 
 Never commit provider keys to GitHub or paste them into chat. Store them only in Render Environment.
 

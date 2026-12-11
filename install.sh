@@ -282,8 +282,8 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '12mb' }));
 
 const KEY = process.env.GROQ_API_KEY;
-const MODEL = process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
-const VISION = process.env.GROQ_VISION_MODEL || 'qwen/qwen3.6-27b';
+const MODEL = process.env.GROQ_MODEL || 'qwen/qwen3-32b';
+const VISION = process.env.GROQ_VISION_MODEL || MODEL;
 const PASS = process.env.ACCESS_PASSWORD || '';
 const TAVILY = process.env.TAVILY_API_KEY || ''; // optional: full web search
 const FALLBACK = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];

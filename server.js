@@ -12,7 +12,7 @@ app.use((req,res,next)=>{
 });
 
 const KEY = process.env.GROQ_API_KEY;
-const MODEL = process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
+const MODEL = process.env.GROQ_MODEL || 'qwen/qwen3-32b';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const DEFT_EXTRA_MODEL = MODEL; // Deft-Extra is the original Groq/Qwen model
@@ -21,7 +21,7 @@ const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-5.4-mini';
 const VISION = process.env.GROQ_VISION_MODEL || MODEL;
 const PASS = process.env.ACCESS_PASSWORD || '';
 const TAVILY = process.env.TAVILY_API_KEY || ''; // optional: full web search
-const FALLBACK = [];
+const FALLBACK = ['openai/gpt-oss-20b'];
 const G = 'https://api.groq.com/openai/v1';
 const UA = { 'User-Agent': 'DeftAI/1.0 (personal chat app)' };
 const RESEND_API_KEY=process.env.RESEND_API_KEY||'',RESEND_FROM=process.env.RESEND_FROM||'DeftAI <onboarding@resend.dev>';
@@ -304,8 +304,8 @@ const makeAdminToken = () => {
   const b = Buffer.from('admin|' + (Date.now() + 12 * 3600e3)).toString('base64url');
   return b + '.' + crypto.createHmac('sha256', SECRET).update(b).digest('base64url');
 };
-const PROVIDER_MODELS=[...(GEMINI_API_KEY?[GEMINI_MODEL]:[]),...(OPENAI_API_KEY?[OPENAI_MODEL]:[]),...(KEY?[MODEL]:[])];
-const DEFAULT_MODEL=GEMINI_API_KEY?GEMINI_MODEL:OPENAI_API_KEY?OPENAI_MODEL:MODEL;
+const PROVIDER_MODELS=[...(GEMINI_API_KEY?[GEMINI_MODEL]:[]),...(KEY?[MODEL]:[]),...(OPENAI_API_KEY?[OPENAI_MODEL]:[])];
+const DEFAULT_MODEL=GEMINI_API_KEY?GEMINI_MODEL:KEY?MODEL:OPENAI_API_KEY?OPENAI_MODEL:MODEL;
 const DEFAULT_SETTINGS = { model:DEFAULT_MODEL,visionModel:VISION,allowedModels:PROVIDER_MODELS,reasoningEffort:'medium',maxCompletionTokens:700,systemPrompt:'' };
 async function getSettings() {
  const saved=await kvGet('settings:global')||{};
@@ -599,13 +599,13 @@ let st = { t: 0, v: null };
 app.get('/api/status', async (req, res) => {
   if (st.v && Date.now() - st.t < 20000) return res.json(st.v);
   let groqOk = false;
-  try {
+  if(KEY)try {
     const r = await fetch(G + '/models', { headers: { Authorization: 'Bearer ' + KEY }, signal: AbortSignal.timeout(5000) });
     groqOk = r.ok;
   } catch {}
   let geminiOk=false,geminiError='';
   if(GEMINI_API_KEY){try{const g=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(GEMINI_MODEL),{headers:{'x-goog-api-key':GEMINI_API_KEY},signal:AbortSignal.timeout(7000)});geminiOk=g.ok;if(!g.ok){const j=await g.json().catch(()=>({}));geminiError=String(j.error?.message||'Gemini model check failed').slice(0,180)}}catch(e){geminiError='Gemini API check timed out or could not connect'}}
-  st = { t: Date.now(), v: { server: true, groq: groqOk, gemini:geminiOk, geminiConfigured:!!GEMINI_API_KEY, geminiError, openai:!!OPENAI_API_KEY, model: GEMINI_API_KEY?GEMINI_MODEL:KEY?MODEL:OPENAI_MODEL, vision: VISION, web: false, storage:pool&&databaseReady?'postgres':diskMounted()?'persistent-disk':'ephemeral', durableStorage:!!(pool&&databaseReady)||diskMounted() } };
+  st = { t: Date.now(), v: { server: true, groq: groqOk, gemini:geminiOk, geminiConfigured:!!GEMINI_API_KEY, geminiError, openai:!!OPENAI_API_KEY, model:DEFAULT_MODEL, vision: VISION, web: false, storage:pool&&databaseReady?'postgres':diskMounted()?'persistent-disk':'ephemeral', durableStorage:!!(pool&&databaseReady)||diskMounted() } };
   res.json(st.v);
 });
 
@@ -1003,7 +1003,7 @@ app.post('/api/chat', async (req, res) => {
     }
     r = await groq(
       { messages: [{ role: 'system', content: systemText }, ...history], stream: true, temperature: creativeRequest ? 0.88 : 0.65, max_completion_tokens: maxTokens },
-      hasImg ? [...new Set([activeVision, ...FALLBACK])] : [activeModel], ctrl.signal, settings.reasoningEffort || 'medium');
+      hasImg ? [...new Set([activeVision, ...FALLBACK])] : [...new Set([activeModel, ...FALLBACK])], ctrl.signal, settings.reasoningEffort || 'medium');
     if (!r.ok) {
       await refundChatCredit('Chat refund · Groq provider error');
       const raw = await r.text();
