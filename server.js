@@ -306,14 +306,17 @@ const makeAdminToken = () => {
 };
 const PROVIDER_MODELS=[...(GEMINI_API_KEY?[GEMINI_MODEL]:[]),...(KEY?[MODEL]:[]),...(OPENAI_API_KEY?[OPENAI_MODEL]:[])];
 const DEFAULT_MODEL=GEMINI_API_KEY?GEMINI_MODEL:KEY?MODEL:OPENAI_API_KEY?OPENAI_MODEL:MODEL;
-const DEFAULT_SETTINGS = { model:DEFAULT_MODEL,visionModel:VISION,allowedModels:PROVIDER_MODELS,reasoningEffort:'medium',maxCompletionTokens:700,systemPrompt:'' };
+const DEFAULT_SETTINGS = { model:DEFAULT_MODEL,visionModel:VISION,allowedModels:PROVIDER_MODELS,reasoningEffort:'medium',maxCompletionTokens:4096,systemPrompt:'' };
 async function getSettings() {
  const saved=await kvGet('settings:global')||{};
  const allowed=PROVIDER_MODELS;
  const savedModel=String(saved.model||DEFAULT_MODEL);
  const fallbackModel=allowed.includes(DEFAULT_MODEL)?DEFAULT_MODEL:(allowed[0]||DEFAULT_MODEL);
  const model=allowed.includes(savedModel)?savedModel:fallbackModel;
- return {...DEFAULT_SETTINGS,...saved,model,allowedModels:allowed};
+ const maxCompletionTokens=Number(saved.outputLimitVersion)>=2
+  ?Math.max(256,Math.min(8192,Number(saved.maxCompletionTokens)||DEFAULT_SETTINGS.maxCompletionTokens))
+  :DEFAULT_SETTINGS.maxCompletionTokens;
+ return {...DEFAULT_SETTINGS,...saved,model,allowedModels:allowed,maxCompletionTokens};
 }
 async function appendAudit(event) {
   const now=Date.now(), cutoff=now-30*864e5;
@@ -363,11 +366,11 @@ app.put('/api/admin/settings', h(async (req, res) => {
   const body = req.body || {};
   const model = String(body.model || MODEL);
   const effort = ['low','medium','high'].includes(body.reasoningEffort) ? body.reasoningEffort : 'medium';
-  const max = Math.max(256, Math.min(900, Number(body.maxCompletionTokens) || 700));
+  const max = Math.max(256, Math.min(8192, Number(body.maxCompletionTokens) || DEFAULT_SETTINGS.maxCompletionTokens));
   const systemPrompt = String(body.systemPrompt || '').slice(0, 6000);
   const allowedModels=[...new Set((Array.isArray(body.allowedModels)?body.allowedModels:String(body.allowedModels||'').split(String.fromCharCode(10)).flatMap(x=>x.split(','))).map(x=>String(x).trim()).filter(x=>/^[a-zA-Z0-9._/-]{3,100}$/.test(x)&&(!x.startsWith('openai/')||OPENAI_API_KEY)&&(!x.startsWith('gemini-')||GEMINI_API_KEY)))].slice(0,20);
   const safeModels=[...new Set([...allowedModels,...PROVIDER_MODELS])].slice(0,20),chosen=safeModels.includes(model)?model:safeModels[0];
-  await kvSet('settings:global', { model:chosen, visionModel:String(body.visionModel||chosen).slice(0,100), allowedModels:safeModels, reasoningEffort:effort, maxCompletionTokens:max, systemPrompt });
+  await kvSet('settings:global', { model:chosen, visionModel:String(body.visionModel||chosen).slice(0,100), allowedModels:safeModels, reasoningEffort:effort, maxCompletionTokens:max, outputLimitVersion:2, systemPrompt });
   res.json({ ok: true });
 }));
 
@@ -957,7 +960,7 @@ app.post('/api/chat', async (req, res) => {
     // Empty search results are intentionally silent: answer naturally from model knowledge and mention source limitations only when the user explicitly asks for citations or verification.
     const requestedModel=String(req.body.model||settings.model||MODEL);
     const activeModel=(settings.allowedModels||PROVIDER_MODELS).includes(requestedModel)?requestedModel:(settings.model||MODEL);
-    const maxTokens = Math.max(256, Math.min(900, Number(settings.maxCompletionTokens) || 700));
+    const maxTokens = Math.max(256, Math.min(8192, Number(settings.maxCompletionTokens) || DEFAULT_SETTINGS.maxCompletionTokens));
     const activeVision = settings.visionModel || activeModel;
     const creativeRequest = /\b(creative|creativity|brainstorm|ideas?|concepts?|design|story|storytelling|poem|joke|funny|original|unique|imagine|invent|script|thumbnail|video idea|content idea)\b/i.test(lastText);
     const promptModel=activeModel.startsWith('gemini-')?activeModel:(hasImg?activeVision:activeModel);
